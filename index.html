@@ -260,7 +260,7 @@ function renderHome() {
   $('#hVote').innerHTML = om
     ? `<button class="pri bigbtn" data-go="vote">${mine ? 'Change your vote' : 'Vote for player of the match'}<small>v ${esc(om.opp)} · ${n} vote${s1(n)} so far${mine ? ' · you picked ' + esc(pname(mine)) : ''}</small></button>`
     : `<p class="note">${m && m.date === t ? 'Player of the match voting has closed for today.' : 'Player of the match voting opens on match day.'}</p>`;
-  $('#hCoach').innerHTML = owner && om ? coachCard(om) : '';
+  $('#hCoach').innerHTML = om ? liveCard(om) : '';
   const rec = past.filter(x => x !== m).slice(0, 3);
   $('#hRecent').innerHTML = rec.length ? rec.map(x => `<div class="mini"><span class="note">${esc(fmtDate(x.date))}</span><b>v ${esc(x.opp)}</b><span>${played(x) ? `${esc(x.us)}–${esc(x.them)} <span class="pill ${res(x)}">${res(x)}</span>` : '<span class="note">No score</span>'}</span><span class="note">${[x.cap ? 'C ' + esc(pname(x.cap)) : '', potm(x).length ? '★ ' + potm(x).map(id => esc(pname(id))).join(' & ') : ''].filter(Boolean).join(' · ')}</span></div>`).join('') : '<p class="note">No earlier matches.</p>';
   $('#hHero').innerHTML = $('#hero').innerHTML;
@@ -281,16 +281,16 @@ function renderResults() {
   }).join('') : '<div class="card empty">No matches yet.</div>';
 }
 
-function coachCard(m) {
+function liveCard(m) {
   const {c, n} = tally(m.id);
   const rows = squad().map(p => [p, c[p.id] || 0]).filter(r => r[1]).sort((a,b) => b[1]-a[1]);
   const top = rows.length ? rows.filter(r => r[1] === rows[0][1]) : [];
   return `<div class="card coach">
     <div class="lbl"><span class="live"></span>Live results · v ${esc(m.opp)}</div>
-    <p class="note">${n} vote${s1(n)} in · updates every few seconds · only you can see this panel</p>
+    <p class="note">${n} vote${s1(n)} in · updates every few seconds${top.length ? ` · leading: <b>${top.map(([p]) => esc(p.name)).join(' &amp; ')}</b>` : ''}</p>
     ${rows.length ? rows.map(([p,v]) => `<div class="bar${top.some(t => t[0] === p) ? ' top' : ''}"><span>${esc(p.name)}</span><i style="width:${v/rows[0][1]*100}%"></i><b>${v}</b></div>`).join('') : '<p class="note">No votes yet.</p>'}
-    ${top.length > 1 ? `<p class="note"><b>Tie</b> on ${top[0][1]} vote${s1(top[0][1])}: pick who to crown.</p>` : ''}
-    <div class="acts">${top.map(([p]) => `<button class="pri" data-act="crown" data-id="${esc(m.id)}" data-p="${esc(p.id)}">★ Crown ${esc(p.name)}</button>`).join('')}</div>
+    <p class="note">Voting closes at midnight and the player with the most votes is saved as player of the match${top.length > 1 ? ' (a tie means joint winners)' : ''}.${owner ? ' As manager you can crown the winner now instead.' : ''}</p>
+    ${owner ? `<div class="acts">${top.map(([p]) => `<button class="pri" data-act="crown" data-id="${esc(m.id)}" data-p="${esc(p.id)}">★ Crown ${esc(p.name)}</button>`).join('')}</div>` : ''}
   </div>`;
 }
 
